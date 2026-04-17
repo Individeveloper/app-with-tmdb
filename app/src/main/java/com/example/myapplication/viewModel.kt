@@ -2,6 +2,7 @@ package com.example.myapplication
 
 
 import android.util.Log
+import android.view.Window
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +32,11 @@ class MovieViewModel : ViewModel() {
         private set
     var actorDetail by mutableStateOf<ActorData?>(null)
         private set
+    var trendingList by mutableStateOf<List<MovieList>>(emptyList())
+        private set
+    var trendingTimeWindow by mutableStateOf("day")
+        private set
+    var isTrendingLoading by mutableStateOf(true)
 
     enum class Category(val displayName: String) {
         POPULAR_MOVIES("Popular Movies"),
@@ -156,6 +162,25 @@ class MovieViewModel : ViewModel() {
                 actorDetail = result
             } catch (e: Exception){
                 e.printStackTrace()
+            }
+        }
+    }
+
+    fun getTrending(timeWindow: String){
+        viewModelScope.launch {
+            try {
+                isTrendingLoading = true
+                trendingTimeWindow = timeWindow
+                trendingList = emptyList()
+
+                val response = repository.fetchTrending(timeWindow = timeWindow,apikey=apikey)
+
+                trendingList = response.results
+
+            } catch (e: Exception){
+                e.printStackTrace()
+            } finally {
+                isTrendingLoading = false
             }
         }
     }

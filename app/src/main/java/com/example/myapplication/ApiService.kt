@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import okhttp3.Dispatcher
+import okhttp3.MediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okio.IOException
@@ -51,6 +52,23 @@ val dummyAccount = mutableListOf(
     Account("NecroSin", "halo", "Muhammad Yasin")
 )
 
+data class TrendingItems(
+    val id: Int,
+    @SerializedName("media_type")
+    val mediaType: String,
+    @SerializedName("poster_path")
+    val posterPath: String? =null,
+    val title: String? = null,
+    val name: String? = null
+
+) {
+    val displayTitle: String
+        get() = title?: name?: "Unknown"
+}
+
+data class TrendingResult(
+    val results: List<TrendingItems>
+)
 
 class ApiService {
     private val client = OkHttpClient()
@@ -148,6 +166,21 @@ class ApiService {
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("gagal mengambil data")
                 gson.fromJson(response.body?.string(), ActorData::class.java)
+            }
+        }
+    }
+
+    suspend fun fetchTrending(timeWindow: String = "day", apikey: String) : MovieResponse{
+        return withContext(Dispatchers.IO) {
+            val url = "https://api.themoviedb.org/3/trending/all/$timeWindow?api_key=$apikey"
+            val request = Request.Builder().url(url).build()
+
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw IOException("https error: ${response.code}")
+                }
+                val responseBody = response.body?.string() ?: throw IOException("body null")
+                gson.fromJson(responseBody, MovieResponse::class.java)
             }
         }
     }

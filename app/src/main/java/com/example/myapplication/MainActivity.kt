@@ -454,13 +454,6 @@ fun AccountDrawerSheet(
             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
         )
         NavigationDrawerItem(
-            label = { Text("Pengaturan") },
-            selected = false,
-            onClick = {},
-            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-        )
-        NavigationDrawerItem(
             label = { Text("Keluar", color = MaterialTheme.colorScheme.error) },
             selected = false,
             onClick = onLogoutClick,
@@ -500,6 +493,20 @@ fun MovieListScreen(viewModel: MovieViewModel = viewModel(), onMovieClick: (Int)
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
+                        item {
+                            TrendingSection(
+                                viewModel = viewModel,
+                                onItemClick = { id ->
+                                    onMovieClick(id)
+                                }
+                            )
+                        }
+
+                        item {
+                            HorizontalDivider(modifier = Modifier.height(16.dp), thickness = 2.dp)
+                        }
+
+
                         items(viewModel.movies) { movie ->
                             MovieItem(movie, onMovieClick)
                         }
@@ -910,11 +917,13 @@ fun ActorBiodata(personId: Int, viewModel: MovieViewModel, onBackClick: () -> Un
                 text = "Biography",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.Start).padding(8.dp)
+                modifier = Modifier
+                    .align(Alignment.Start)
+                    .padding(8.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            if (actor.biography.isNullOrBlank()){
+            if (actor.biography.isNullOrBlank()) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -948,6 +957,126 @@ fun ActorBiodata(personId: Int, viewModel: MovieViewModel, onBackClick: () -> Un
             CircularProgressIndicator()
         }
     }
+}
+
+@Composable
+fun TrendingToggle(selectedWindow: String, onWindowSelected: (String) -> Unit) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(30.dp))
+            .background(Color.Transparent)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(30.dp))
+                .background(if (selectedWindow == "day") Color(0xFF3852B4) else Color.Transparent)
+                .clickable { onWindowSelected("day") }
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+        ) {
+            Text(
+                text = "Today",
+                color = if (selectedWindow == "day") Color.White else Color.Gray,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(30.dp))
+                .background(if (selectedWindow == "week") Color(0xFF3852B4) else Color.Transparent)
+                .clickable { onWindowSelected("week") }
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+        ) {
+            Text(
+                text = "This Week",
+                color = if (selectedWindow == "week") Color.White else Color.Gray,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Composable
+fun TrendingSection(viewModel: MovieViewModel, onItemClick: (Int) -> Unit) {
+    LaunchedEffect(Unit) {
+        if (viewModel.trendingList.isEmpty()) {
+            viewModel.getTrending("day")
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Trending",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+            TrendingToggle(
+                selectedWindow = viewModel.trendingTimeWindow,
+                onWindowSelected = { selectedTab ->
+                    viewModel.getTrending(selectedTab)
+                }
+            )
+        }
+    }
+    Spacer(modifier = Modifier.height(16.dp))
+
+    if (viewModel.isTrendingLoading) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(
+                color = Color(0xFFF08D39)
+            )
+        }
+    } else {
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(viewModel.trendingList) { item ->
+                Column(
+                    modifier = Modifier
+                        .width(120.dp)
+                        .clickable { onItemClick(item.id) }
+                ) {
+                    AsyncImage(
+                        model = "https://image.tmdb.org/t/p/w200${item.posterPath}",
+                        contentDescription = item.displayTitle,
+                        modifier = Modifier
+                            .height(180.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = item.displayTitle,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2
+                    )
+                }
+            }
+        }
+    }
+
 }
 
 @Preview(showBackground = true)
