@@ -1,5 +1,6 @@
 package com.example.myapplication
 
+
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,7 +39,7 @@ class MovieViewModel : ViewModel() {
     }
 
     private val repository = ApiService()
-    private val apikey = "ce6c0f2003d40c2880a561313f30d771"
+    private val apikey = BuildConfig.APIKEY
 
     var currentCategory by mutableStateOf(Category.POPULAR_MOVIES)
         private set
