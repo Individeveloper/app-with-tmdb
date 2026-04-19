@@ -1,16 +1,10 @@
-package com.example.myapplication
+package com.azmov.movies
 
-
-import android.util.Log
-import android.view.Window
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.launch
 
 class MovieViewModel : ViewModel() {
@@ -72,7 +66,7 @@ class MovieViewModel : ViewModel() {
                 }
                 movies = response.results
             } catch (e: Exception) {
-                errorMessage = "Gagal memuat kategori ${e.localizedMessage}"
+                errorMessage = "Failed to load category ${e.localizedMessage}"
             } finally {
                 isLoading = false
             }
@@ -98,7 +92,7 @@ class MovieViewModel : ViewModel() {
                 val response = repository.searchMovies(apikey, searchQuery)
                 movies = response.results
             } catch (e: Exception) {
-                errorMessage = "Gagal mencari data: ${e.localizedMessage}"
+                errorMessage = "Failed to search data: ${e.localizedMessage}"
             } finally {
                 isLoading = false
             }
@@ -122,7 +116,7 @@ class MovieViewModel : ViewModel() {
                 }
                 movies = response.results
             } catch (e: Exception) {
-                errorMessage = "Gagal memuat kategori ${e.localizedMessage}"
+                errorMessage = "Failed to load category ${e.localizedMessage}"
             } finally {
                 isLoading = false
             }
@@ -205,7 +199,7 @@ class LoginViewModel : ViewModel() {
 
     fun performLogin(onSuccess: (Account) -> Unit) {
         if (inputUsername.isBlank() || inputPassword.isNullOrBlank()) {
-            errorMessage = "Username dan Password tidak boleh kosong!"
+            errorMessage = "Username and Password cannot be empty!"
             return
         }
         val matchedAccount = dummyAccount.find { account ->
@@ -215,7 +209,7 @@ class LoginViewModel : ViewModel() {
             errorMessage = null
             onSuccess(matchedAccount)
         } else {
-            errorMessage = "Username atau Password salah!"
+            errorMessage = "Incorrect Username or Password!"
         }
 
     }
@@ -242,9 +236,9 @@ class ProfileViewModel : ViewModel() {
         }
     }
 
-    fun SaveChanges(oldUsername: String, onSuccess: (Account) -> Unit){
+    fun saveChanges(oldUsername: String, onSuccess: (Account) -> Unit){
         if(inputUsername.isBlank() || inputPassword.isBlank()){
-            message = "Username dan Password tidak boleh kosong"
+            message = "Username and Password cannot be empty"
             return
         }
 
@@ -258,11 +252,11 @@ class ProfileViewModel : ViewModel() {
 
             dummyAccount[index] = updateAccount
 
-            message = "Perubahan berhasil disimpan"
+            message = "Changes saved successfully"
 
             onSuccess(updateAccount)
         } else {
-            message = "Gagal menyimpan perubahan"
+            message = "Failed to save changes"
         }
     }
 }

@@ -1,12 +1,12 @@
-package com.example.myapplication
+package com.azmov.movies
 
-import android.R
-import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,8 +18,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -33,19 +35,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -81,21 +80,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.semantics.SemanticsProperties.ImeAction
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -103,17 +102,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import coil3.compose.AsyncImage
-import com.example.myapplication.ui.theme.MyApplicationTheme
-import io.ktor.http.ContentType
+import com.azmov.movies.R
+import com.azmov.movies.ui.theme.MoviesTheme
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MyApplicationTheme {
+            MoviesTheme {
                 appNavigation()
             }
         }
@@ -172,7 +170,7 @@ fun MainScreen(
                                 leadingIcon = {
                                     Icon(
                                         Icons.Default.Search,
-                                        contentDescription = "Ikon Cari"
+                                        contentDescription = "Search Icon"
                                     )
                                 },
                                 trailingIcon = {
@@ -184,7 +182,7 @@ fun MainScreen(
                                         }) {
                                             Icon(
                                                 Icons.Default.Clear,
-                                                contentDescription = "Hapus Teks"
+                                                contentDescription = "Clear Text"
                                             )
                                         }
                                     }
@@ -205,15 +203,15 @@ fun MainScreen(
                                     unfocusedContainerColor = Color.Transparent,
                                     focusedIndicatorColor = Color.Transparent,
                                     unfocusedIndicatorColor = Color.Transparent,
-                                    cursorColor = Color.White,
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White,
-                                    focusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
-                                    unfocusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
-                                    focusedTrailingIconColor = Color.White,
-                                    unfocusedTrailingIconColor = Color.White,
-                                    focusedLeadingIconColor = Color.White,
-                                    unfocusedLeadingIconColor = Color.White,
+                                    cursorColor = MaterialTheme.colorScheme.onPrimary,
+                                    focusedTextColor = MaterialTheme.colorScheme.onPrimary,
+                                    unfocusedTextColor = MaterialTheme.colorScheme.onPrimary,
+                                    focusedPlaceholderColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                    unfocusedPlaceholderColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                    focusedTrailingIconColor = MaterialTheme.colorScheme.onPrimary,
+                                    unfocusedTrailingIconColor = MaterialTheme.colorScheme.onPrimary,
+                                    focusedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
+                                    unfocusedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
                                 )
                             )
                         },
@@ -226,13 +224,13 @@ fun MainScreen(
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = null,
-                                    tint = Color.White
+                                    tint = MaterialTheme.colorScheme.onPrimary
                                 )
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = Color(0xFF3852B4),
-                            titleContentColor = Color.White
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            titleContentColor = MaterialTheme.colorScheme.onPrimary
                         )
 
                     )
@@ -247,24 +245,24 @@ fun MainScreen(
                                 "TMDB Data",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 24.sp,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onPrimary
                             )
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = Color(0xFF3852B4)
+                            containerColor = MaterialTheme.colorScheme.primary
                         ),
                         navigationIcon = {
                             IconButton(onClick = { scope.launch { drawerState.open() } }) {
                                 Icon(
                                     Icons.Default.Menu,
                                     contentDescription = "Open",
-                                    tint = Color.White
+                                    tint = MaterialTheme.colorScheme.onPrimary
                                 )
                             }
                         },
                         actions = {
                             IconButton(onClick = { isSearchActive = true }) {
-                                Icon(Icons.Default.Search, "search", tint = Color.White)
+                                Icon(Icons.Default.Search, "search", tint = MaterialTheme.colorScheme.onPrimary)
                             }
                         }
                     )
@@ -272,9 +270,8 @@ fun MainScreen(
 
             },
             bottomBar = {
-                BottomAppBar() {
-                    NavigationBar(
-                    ) {
+                BottomAppBar {
+                    NavigationBar {
                         NavigationBarItem(
                             selected = selectedBottomBar == 0,
                             onClick = {
@@ -300,7 +297,8 @@ fun MainScreen(
             Surface(
                 modifier = Modifier
                     .padding(paddingValues)
-                    .fillMaxSize()
+                    .fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
             ) {
                 NavHost(navController = navController, startDestination = "list_screen") {
                     composable("list_screen") {
@@ -415,49 +413,50 @@ fun AccountDrawerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.primaryContainer)
+                .background(MaterialTheme.colorScheme.primary)
                 .padding(24.dp)
         ) {
             Box(
                 modifier = Modifier
                     .size(64.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary),
+                    .background(MaterialTheme.colorScheme.secondary),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = initials,
                     style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = MaterialTheme.colorScheme.onSecondary
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = name,
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimary
             )
             Text(
-                text = "$username@gmail.com",
-                style = MaterialTheme.typography.bodyMedium
-
+                text = "@$username",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
             )
 
         }
         Spacer(modifier = Modifier.height(12.dp))
 
         NavigationDrawerItem(
-            label = { Text("Profil Saya") },
+            label = { Text("My Profile") },
             selected = false,
             onClick = onProfileClick,
             icon = { Icon(Icons.Default.Person, contentDescription = null) },
             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
         )
         NavigationDrawerItem(
-            label = { Text("Keluar", color = MaterialTheme.colorScheme.error) },
+            label = { Text("Logout", color = MaterialTheme.colorScheme.error) },
             selected = false,
             onClick = onLogoutClick,
-            icon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null) },
+            icon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
         )
     }
@@ -531,34 +530,52 @@ fun MovieItem(movie: MovieList, onItemClick: (Int) -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onItemClick(movie.id) },
-        elevation = CardDefaults.cardElevation(4.dp),
+            // Menghapus clickable di modifier card langsung, pindahkan ke properti onClick Card agar ada efek ripple M3
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        onClick = { onItemClick(movie.id) },
+        shape = RoundedCornerShape(16.dp), // Sudut lebih modern
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF5E7AC4),
-            contentColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow, // Warna surface M3 yang lebih lembut
         )
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             AsyncImage(
                 model = "https://image.tmdb.org/t/p/w500${movie.posterPath}",
-                contentDescription = null,
+                contentDescription = movie.displayTitle,
                 modifier = Modifier
-                    .width(100.dp)
-                    .height(150.dp),
+                    .width(110.dp)
+                    .height(160.dp)
+                    .clip(RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp)), // Gambar membulat di sisi kiri saja
                 contentScale = ContentScale.Crop
             )
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(text = movie.displayTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Column(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .weight(1f) // Memastikan kolom mengambil sisa ruang
+            ) {
+                Text(
+                    text = movie.displayTitle,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = movie.overview,
                     maxLines = 3,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, // Warna teks lebih redup untuk hierarki
+                    overflow = TextOverflow.Ellipsis // Tambahkan titik-titik jika kepanjangan
                 )
             }
         }
     }
-
 }
 
 @Composable
@@ -572,9 +589,13 @@ fun DetailMovie(
     viewModel.getDetails(movieId, isTvShow)
 
     val movie = viewModel.movies.find { it.id == movieId }
+
+    // Mengambil tinggi layar perangkat
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+
     if (movie == null) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Film tidak ditemukan")
+            CircularProgressIndicator()
         }
         return
     }
@@ -587,58 +608,83 @@ fun DetailMovie(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(600.dp)
+                .height(screenHeight * 0.55f) // Mengambil 55% dari tinggi layar (Lebih responsif)
         ) {
             AsyncImage(
-                model = "https://image.tmdb.org/t/p/w500${movie.posterPath}",
-                contentDescription = null,
-                modifier = Modifier.fillMaxWidth(),
-                contentScale = ContentScale.Fit
+                model = "https://image.tmdb.org/t/p/w780${movie.posterPath}", // Resolusi sedikit lebih besar untuk hero image
+                contentDescription = "Poster ${movie.displayTitle}",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+
+            // Gradien yang lebih halus (menggunakan 3 titik warna)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                MaterialTheme.colorScheme.background.copy(alpha = 0.4f),
+                                MaterialTheme.colorScheme.background
+                            ),
+                            startY = 100f
+                        )
+                    )
             )
 
             IconButton(
                 onClick = onBackClick,
                 modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .statusBarsPadding()
                     .padding(16.dp)
-                    .align(Alignment.TopStart),
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f), CircleShape)
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Kembali",
-                    tint = Color.Black,
-                    modifier = Modifier
-                        .background(Color(0xFFF08D39), CircleShape)
-                        .padding(8.dp)
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
 
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 24.dp)
+                .offset(y = (-40).dp) // Tarik sedikit lebih ke atas
+        ) {
             Text(
                 text = movie.displayTitle,
-                fontWeight = FontWeight.Bold,
-                fontSize = 24.sp
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onBackground
             )
+
             Text(
-                text = "Director ${viewModel.director}",
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(top = 8.dp),
-                color = MaterialTheme.colorScheme.primary
+                text = "Director: ${viewModel.director}",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
             )
-            Spacer(modifier = Modifier.height(20.dp))
+
             Text(
                 text = "Overview",
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 18.sp
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = movie.overview,
-                fontSize = 16.sp,
-                lineHeight = 22.sp
+                style = MaterialTheme.typography.bodyLarge,
+                lineHeight = 26.sp, // Jarak antar baris diperlebar agar mudah dibaca
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.padding(vertical = 16.dp))
+
+            Spacer(modifier = Modifier.height(32.dp))
             CastSection(viewModel.cast.take(10), onActorClick = onActorClick)
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
@@ -714,69 +760,115 @@ fun CastSection(castList: List<Cast>, onActorClick: (Int) -> Unit) {
 
 @Composable
 fun loginScreen(viewModel: LoginViewModel = viewModel(), onLoginSuccess: (Account) -> Unit) {
-    Column(
+    // State untuk melihat/menyembunyikan password
+    var passwordVisible by remember { mutableStateOf(false) }
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Selamat Datang",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.height(32.dp))
-
-        OutlinedTextField(
-            value = viewModel.inputUsername,
-            onValueChange = { viewModel.updateUsername(it) },
-            label = { Text("Username") },
-            leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                imeAction = androidx.compose.ui.text.input.ImeAction.Done
-            )
-        )
-        OutlinedTextField(
-            value = viewModel.inputPassword ?: "",
-            onValueChange = { viewModel.updatePassword(it) },
-            label = { Text("Password") },
-            leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = androidx.compose.ui.text.input.ImeAction.Done
-            )
-        )
-
-        if (viewModel.errorMessage != null) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = viewModel.errorMessage!!,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
-        Spacer(modifier = Modifier.height(32.dp))
-
-        Button(
-            onClick = {
-                viewModel.performLogin(
-                    onSuccess = { matchedAccount ->
-                        onLoginSuccess(matchedAccount)
-                    }
+            // Mengganti solid color dengan gradien yang lembut
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.background
+                    )
                 )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
+            )
+            .padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Card(
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp), // Elevasi ditinggikan sedikit
+            shape = RoundedCornerShape(32.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
-            Text("Masuk", fontSize = 16.sp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(80.dp)
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Movie,
+                        contentDescription = "Logo",
+                        modifier = Modifier.size(48.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    text = "Welcome Back",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "Sign in to continue",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(32.dp))
+
+                OutlinedTextField(
+                    value = viewModel.inputUsername,
+                    onValueChange = { viewModel.updateUsername(it) },
+                    label = { Text("Username") },
+                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    singleLine = true,
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                OutlinedTextField(
+                    value = viewModel.inputPassword ?: "",
+                    onValueChange = { viewModel.updatePassword(it) },
+                    label = { Text("Password") },
+                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                    trailingIcon = {
+                        val image = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
+                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Icon(imageVector = image, contentDescription = "Toggle password visibility")
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    singleLine = true,
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                )
+
+                if (viewModel.errorMessage != null) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = viewModel.errorMessage!!,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                Button(
+                    onClick = { viewModel.performLogin(onSuccess = { onLoginSuccess(it) }) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text("Login", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }
@@ -807,12 +899,12 @@ fun ProfileScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Edit Profil", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text("Edit Profile", fontSize = 28.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(32.dp))
         OutlinedTextField(
             value = viewModel.inputUsername,
             onValueChange = { viewModel.updateInputUsername(it) },
-            label = { Text("Username Baru") },
+            label = { Text("New Username") },
             leadingIcon = { Icon(Icons.Default.Person, null) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
@@ -821,7 +913,7 @@ fun ProfileScreen(
         OutlinedTextField(
             value = viewModel.inputPassword,
             onValueChange = { viewModel.updateInputPassword(it) },
-            label = { Text("Password Baru") },
+            label = { Text("New Password") },
             leadingIcon = { Icon(Icons.Default.Lock, null) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -832,14 +924,14 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = viewModel.message!!,
-                color = if (viewModel.message!!.contains("berhasil")) MaterialTheme.colorScheme.primary
+                color = if (viewModel.message!!.contains("successful")) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.error
             )
         }
         Spacer(modifier = Modifier.height(32.dp))
         Button(
             onClick = {
-                viewModel.SaveChanges(
+                viewModel.saveChanges(
                     oldUsername = currentUsername,
                     onSuccess = { updatedAccount ->
                         onProfileUpdate(updatedAccount)
@@ -851,7 +943,7 @@ fun ProfileScreen(
                 .fillMaxWidth()
                 .height(50.dp)
         ) {
-            Text("Simpan")
+            Text("Save")
         }
     }
 }
@@ -867,90 +959,85 @@ fun ActorBiodata(personId: Int, viewModel: MovieViewModel, onBackClick: () -> Un
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .verticalScroll(rememberScrollState())
         ) {
+            // Bagian TopBar kustom
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                IconButton(
-                    onClick = onBackClick,
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Kembali",
-                        modifier = Modifier
-                            .background(Color(0xFF08D39), CircleShape)
-                            .padding(8.dp),
-                        tint = Color.Black
-                    )
-                }
                 AsyncImage(
                     model = "https://image.tmdb.org/t/p/w500${actor.profilePath}",
                     contentDescription = actor.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(200.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .align(Alignment.CenterHorizontally)
+                        .size(180.dp)
+                        .clip(CircleShape) // Mengubah foto aktor menjadi bulat
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = actor.name,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+
+                Text(
+                    text = "Born: ${actor.birthday ?: "Unknown"}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 32.dp)
                 )
             }
 
+            // Bagian Biografi
+            Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                Text(
+                    text = "Biography",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-            Text(
-                text = actor.name,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                text = "Birth: ${actor.birthday ?: "Unknown"}",
-                color = Color.Gray,
-                modifier = Modifier.padding(bottom = 24.dp)
-            )
-
-            Text(
-                text = "Biography",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .align(Alignment.Start)
-                    .padding(8.dp)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (actor.biography.isNullOrBlank()) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp),
-                ) {
+                if (actor.biography.isNullOrBlank()) {
                     Text(
-                        text = "Biography not found",
-                        style = MaterialTheme.typography.bodyLarge
+                        text = "We don't have a biography for ${actor.name}.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-
-                }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp)
-                ) {
+                } else {
                     Text(
                         text = actor.biography,
-                        style = MaterialTheme.typography.bodyLarge
+                        style = MaterialTheme.typography.bodyLarge,
+                        lineHeight = 24.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-
                 }
+                Spacer(modifier = Modifier.height(32.dp))
             }
-
-
         }
     } else {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -964,35 +1051,45 @@ fun TrendingToggle(selectedWindow: String, onWindowSelected: (String) -> Unit) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(30.dp))
-            .background(Color.Transparent)
-            .padding(16.dp),
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) // Latar belakang abu-abu transparan untuk wadah
+            .padding(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        val dayBgColor by animateColorAsState(
+            targetValue = if (selectedWindow == "day") MaterialTheme.colorScheme.primary else Color.Transparent,
+            animationSpec = tween(300)
+        )
+        val dayTextColor by animateColorAsState(
+            targetValue = if (selectedWindow == "day") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+            animationSpec = tween(300)
+        )
+
+        val weekBgColor by animateColorAsState(
+            targetValue = if (selectedWindow == "week") MaterialTheme.colorScheme.primary else Color.Transparent,
+            animationSpec = tween(300)
+        )
+        val weekTextColor by animateColorAsState(
+            targetValue = if (selectedWindow == "week") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+            animationSpec = tween(300)
+        )
+
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(30.dp))
-                .background(if (selectedWindow == "day") Color(0xFF3852B4) else Color.Transparent)
+                .background(dayBgColor)
                 .clickable { onWindowSelected("day") }
-                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            Text(
-                text = "Today",
-                color = if (selectedWindow == "day") Color.White else Color.Gray,
-                fontWeight = FontWeight.Bold
-            )
+            Text(text = "Today", color = dayTextColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(30.dp))
-                .background(if (selectedWindow == "week") Color(0xFF3852B4) else Color.Transparent)
+                .background(weekBgColor)
                 .clickable { onWindowSelected("week") }
-                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            Text(
-                text = "This Week",
-                color = if (selectedWindow == "week") Color.White else Color.Gray,
-                fontWeight = FontWeight.Bold
-            )
+            Text(text = "This Week", color = weekTextColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
     }
 }
@@ -1040,7 +1137,7 @@ fun TrendingSection(viewModel: MovieViewModel, onItemClick: (Int) -> Unit) {
             contentAlignment = Alignment.Center
         ) {
             CircularProgressIndicator(
-                color = Color(0xFFF08D39)
+                color = MaterialTheme.colorScheme.primary
             )
         }
     } else {
@@ -1079,10 +1176,3 @@ fun TrendingSection(viewModel: MovieViewModel, onItemClick: (Int) -> Unit) {
 
 }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPrev() {
-    MyApplicationTheme {
-
-    }
-}

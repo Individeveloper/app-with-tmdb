@@ -1,4 +1,4 @@
-package com.example.myapplication
+package com.azmov.movies
 
 import android.util.Log
 import com.google.gson.Gson
@@ -24,7 +24,7 @@ data class MovieList(
     val posterPath: String?
 ) {
     val displayTitle: String
-        get() = title ?: name ?: "Judul tidak diketahui"
+        get() = title ?: name ?: "Unknown title"
 }
 
 data class ActorData(
@@ -143,7 +143,7 @@ class ApiService {
         return withContext(Dispatchers.IO) {
             val request = Request.Builder().url(url).build()
             client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) throw IOException("gagal mengambil data")
+                if (!response.isSuccessful) throw IOException("Failed to fetch data")
                 gson.fromJson(response.body?.string(), CreditResponse::class.java)
             }
         }
@@ -164,7 +164,7 @@ class ApiService {
             val url = "https://api.themoviedb.org/3/person/$personId?api_key=$apikey"
             val request = Request.Builder().url(url).build()
             client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) throw IOException("gagal mengambil data")
+                if (!response.isSuccessful) throw IOException("Failed to fetch data")
                 gson.fromJson(response.body?.string(), ActorData::class.java)
             }
         }

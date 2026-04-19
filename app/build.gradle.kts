@@ -14,15 +14,11 @@ secrets {
 
 
 android {
-    namespace = "com.example.myapplication"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    namespace = "com.azmov.movies"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.myapplication"
+        applicationId = "com.azmov.movies"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
